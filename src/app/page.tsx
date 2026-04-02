@@ -4,8 +4,14 @@ import Live from "@/components/live/Live";
 import Links from "@/components/links/Links";
 
 import style from "./page.module.css";
+import { Suspense } from "react";
+import ListSection from "@/components/list/ListSection";
 
-export default async function Home() {
+export default async function Home({
+  searchParams,
+}: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
   return (
     <main>
       <header className={`header ${style.header}`}>
@@ -37,7 +43,13 @@ export default async function Home() {
           Vivamus vulputate, lorem in euismod consequat, orci elit mattis mi, in
           feugiat magna massa vel magna.
         </p>
-        {/* <List sticky={false} filter={filter} /> */}
+        <Suspense>
+          <ListSection
+            initialListSize={8}
+            searchParams={searchParams}
+            sticky={false}
+          />
+        </Suspense>
         <p>
           Quisque dignissim, purus sed cursus ultricies, diam ex blandit quam,
           quis viverra quam risus in urna. Proin pretium vitae libero a

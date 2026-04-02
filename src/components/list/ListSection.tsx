@@ -9,23 +9,24 @@ import s from "./List.module.css";
 interface ListSectionProps {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
   sticky: boolean;
+  initialListSize?: number;
 }
 
 export default async function ListSection({
   searchParams,
   sticky,
+  initialListSize,
 }: ListSectionProps) {
   const [categories, filter] = await Promise.all([
     getCategories(),
-    (async () => parseListFilter(await searchParams))(),
+    (async () => parseListFilter(await searchParams, initialListSize))(),
   ]);
   const filterKey = JSON.stringify(filter);
-  console.log("Filter Key: ", filterKey);
 
   return (
     <div id={`list`} className={`${s.list} ${sticky ? s.sticky : ""}`}>
       <div className={`controls  ${s.controls}`}>
-        <ListShell categories={categories} filter={filter} />
+        <ListShell key={filterKey} categories={categories} filter={filter} />
       </div>
       <div className={`data ${s.data}`}>
         <Suspense key={filterKey} fallback={<p>Loading rows...</p>}>

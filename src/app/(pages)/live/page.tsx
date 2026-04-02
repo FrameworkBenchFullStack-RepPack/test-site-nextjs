@@ -1,6 +1,9 @@
+import { cacheLife } from "next/cache";
 import Live from "@/components/live/Live";
 
-export default function Page() {
+export default async function Page() {
+  "use cache";
+  cacheLife({ revalidate: 3600 });
   return (
     <>
       <h1>Live data</h1>

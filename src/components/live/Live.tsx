@@ -1,32 +1,57 @@
 "use client";
-// import liveData from "@/assets/liveData.json" with { type: "json" };
-import s from "./Live.module.css";
+
 import { useEffect, useState } from "react";
+import { LiveDataEntry } from "@/utils/live/live-data-entry";
+
+import s from "./Live.module.css";
+
+type ConnectionState =
+  | { state: "connecting" }
+  | { state: "connected"; data: LiveDataEntry }
+  | { state: "error"; message: string };
 
 export default function Live() {
-  const INTERVAL = 800 as const;
+  const [state, setState] = useState<ConnectionState>({
+    state: "connecting",
+  });
 
-  const [index, setIndex] = useState(0);
+  useEffect(() => {
+    // Create EventSource connection
+    const eventSource = new EventSource("/api/live");
 
-  // useEffect(() => {
-  //   let timeoutId: number | NodeJS.Timeout;
-  //   function stepData() {
-  //     setIndex((curr) => (curr + 1) % liveData.length);
-  //     timeoutId = setTimeout(stepData, INTERVAL);
-  //   }
-  //   stepData();
-  //   return () => {
-  //     clearTimeout(timeoutId);
-  //   };
-  // }, []);
+    eventSource.onmessage = (event) => {
+      const { first, second, third } = JSON.parse(event.data);
+      if (
+        typeof first === "string" &&
+        typeof second === "string" &&
+        typeof third === "string"
+      ) {
+        setState({ state: "connected", data: { first, second, third } });
+      } else {
+        setState({ state: "error", message: `Failed to parse: ${event.data}` });
+      }
+    };
+
+    eventSource.onerror = () => {
+      setState({ state: "error", message: `Connection error` });
+      eventSource.close();
+    };
+
+    // Cleanup on unmount
+    return () => {
+      eventSource.close();
+    };
+  }, []);
+
+  if (state.state === "error") return <p>{state.message}</p>;
 
   return (
     <table id="live-data" className={s.liveData}>
       <tbody>
         <tr>
-          {/* <td>{liveData?.[index]?.[0]}</td>
-          <td>{liveData?.[index]?.[1]}</td>
-          <td>{liveData?.[index]?.[2]}</td> */}
+          <td>{state.state === "connected" ? state.data.first : ""}</td>
+          <td>{state.state === "connected" ? state.data.second : ""}</td>
+          <td>{state.state === "connected" ? state.data.third : ""}</td>
         </tr>
       </tbody>
     </table>

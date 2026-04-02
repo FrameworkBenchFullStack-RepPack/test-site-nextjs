@@ -7,8 +7,6 @@ interface ListRowsProps {
 export default async function ListTable({ filter }: ListRowsProps) {
   const filteredList = await fetchListElements(filter);
 
-  // console.log("New filter: ", filter);
-
   return (
     <table>
       <thead>

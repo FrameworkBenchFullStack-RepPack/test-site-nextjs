@@ -1,4 +1,8 @@
+import { cacheLife } from "next/cache";
+
 export default async function Page() {
+  "use cache";
+  cacheLife({ revalidate: 3600 });
   return (
     <>
       <h1>Static page 1</h1>

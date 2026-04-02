@@ -50,10 +50,6 @@ export async function fetchListElements(options: FilterOptions) {
     .limit(options.size)
     .offset((options.page - 1) * options.size);
 
-  console.log("DB - Categories: ", options.categories);
-  console.log("DB - Result Size: ", results.length);
-  // console.log("DB - Results: ", results);
-
   return results;
 }
 

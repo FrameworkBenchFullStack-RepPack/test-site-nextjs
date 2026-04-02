@@ -49,6 +49,7 @@ function parseNum({
 
 export function parseListFilter(
   searchParams: Record<string, string | string[] | undefined>,
+  defaultSize: number = DEFAULT_FILTER.size,
 ): FilterOptions {
   const sortOption = parseSearchParam({
     value: searchParams[searchParamKeys.sortOption],
@@ -88,7 +89,7 @@ export function parseListFilter(
 
   const size = parseSearchParam({
     value: searchParams[searchParamKeys.size],
-    fallback: DEFAULT_FILTER.size,
+    fallback: defaultSize,
     parseFunc: (value) => {
       if (typeof value !== "string") return;
       return parseNum({ value });
