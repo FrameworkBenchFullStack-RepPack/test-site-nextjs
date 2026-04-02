@@ -20,42 +20,6 @@ const nextConfig: NextConfig = {
           },
         ],
       },
-      // {
-      //   source: "/static-1",
-      //   headers: [
-      //     {
-      //       key: "Cache-Control",
-      //       value: "public, max-age=3600",
-      //     },
-      //   ],
-      // },
-      // {
-      //   source: "/static-2",
-      //   headers: [
-      //     {
-      //       key: "Cache-Control",
-      //       value: "public, max-age=3600",
-      //     },
-      //   ],
-      // },
-      // {
-      //   source: "/list",
-      //   headers: [
-      //     {
-      //       key: "Cache-Control",
-      //       value: "public, max-age=3600",
-      //     },
-      //   ],
-      // },
-      // {
-      //   source: "/live",
-      //   headers: [
-      //     {
-      //       key: "Cache-Control",
-      //       value: "public, max-age=3600",
-      //     },
-      //   ],
-      // },
       {
         source: "/_next/static/:path*",
         headers: [
@@ -68,8 +32,5 @@ const nextConfig: NextConfig = {
     ];
   },
 };
-
-// Static HTML pages need normal HTTP cache headers for browser caching.
-// `use cache`/`cacheLife` only control Next.js server and client-router caches.
 
 export default nextConfig;
