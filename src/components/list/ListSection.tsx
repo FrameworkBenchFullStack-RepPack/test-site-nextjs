@@ -23,10 +23,12 @@ export default async function ListSection({
   ]);
   const filterKey = JSON.stringify(filter);
 
+  console.log("Updated Filter: ", await searchParams);
+
   return (
     <div id={`list`} className={`${s.list} ${sticky ? s.sticky : ""}`}>
       <div className={`controls  ${s.controls}`}>
-        <ListShell key={filterKey} categories={categories} filter={filter} />
+        <ListShell key={filterKey} categories={categories} />
       </div>
       <div className={`data ${s.data}`}>
         <Suspense key={filterKey} fallback={<p>Loading rows...</p>}>

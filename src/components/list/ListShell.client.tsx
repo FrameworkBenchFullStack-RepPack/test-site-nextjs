@@ -1,15 +1,22 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useRouter, usePathname } from "next/navigation";
+import {
+  useRouter,
+  usePathname,
+  useSearchParams,
+  ReadonlyURLSearchParams,
+} from "next/navigation";
 
 import { fieldLabels, isSortOption } from "@/utils/list/sort-types";
-import type { FilterOptions, Category } from "@/utils/list/list-utils";
-import { searchParamKeys } from "@/utils/list/search-param-utils";
+import type { Category } from "@/utils/list/list-utils";
+import {
+  parseSearchParams,
+  searchParamKeys,
+} from "@/utils/list/search-param-utils";
 
 interface ListShellProps {
   categories: Category[];
-  filter: FilterOptions;
 }
 
 /**
@@ -19,27 +26,33 @@ interface ListShellProps {
  * @param allCategories A list of all categories
  * @returns FilterOptions object that is processed
  */
-function preprocessFilter(filter: FilterOptions, allCategories: Category[]) {
-  return filter.categories.length === 0
-    ? { ...filter, categories: allCategories.map((cat) => cat.id) }
-    : filter;
+function preprocessFilter(
+  searchParams: ReadonlyURLSearchParams,
+  allCategories: Category[],
+) {
+  const parsedFilter = parseSearchParams(searchParams);
+
+  return parsedFilter.categories.length === 0
+    ? { ...parsedFilter, categories: allCategories.map((cat) => cat.id) }
+    : parsedFilter;
 }
 
-export default function ListShell({ categories, filter }: ListShellProps) {
+export default function ListShell({ categories }: ListShellProps) {
   const pathname = usePathname();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const timeoutRef = useRef<number | NodeJS.Timeout | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
 
   // Empty categories list is interpreted as all selected
   const [draftFilter, setDraftFilter] = useState(
-    preprocessFilter(filter, categories),
+    preprocessFilter(searchParams, categories),
   );
 
   // Update filter if prop changes
   useEffect(() => {
-    setDraftFilter(preprocessFilter(filter, categories));
-  }, [categories, filter]);
+    setDraftFilter(preprocessFilter(searchParams, categories));
+  }, [categories, searchParams]);
 
   /**
    * Function to submit the current filter and fetch corresponding results
@@ -85,10 +98,20 @@ export default function ListShell({ categories, filter }: ListShellProps) {
     [clearTimeoutRef],
   );
 
+  /** Handle form change by automatically submitting */
+  const handleFormChange = () => {
+    console.log("Change");
+    setTimeoutRef(300);
+  };
+
+  /** Handle form input by automatically submitting */
+  const handleFormInput = () => {
+    console.log("Input");
+    setTimeoutRef(1000);
+  };
+
   /**
-   * Register event listeners on mount - Necessary as React triggers
-   * onChange even though only onInput should have been triggered.
-   * Clear event listeners and timeout on unmount
+   * Clear timeout on unmount
    */
   useEffect(() => {
     const form = formRef.current;
@@ -139,7 +162,6 @@ export default function ListShell({ categories, filter }: ListShellProps) {
   return (
     <form
       onSubmit={(event) => {
-        event.preventDefault();
         submitFilter();
       }}
       // onChange={handleFormChange}

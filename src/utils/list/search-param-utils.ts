@@ -1,3 +1,4 @@
+import { ReadonlyURLSearchParams } from "next/navigation";
 import { FilterOptions } from "./list-utils";
 import { isSortOption, SortField } from "./sort-types";
 
@@ -45,6 +46,24 @@ function parseNum({
   const num = Number.parseInt(value);
   if (!Number.isSafeInteger(num)) return;
   return min !== undefined ? Math.max(min, num) : num;
+}
+
+export function parseSearchParams(searchParams: ReadonlyURLSearchParams) {
+  const params: Record<string, string | string[]> = {};
+
+  for (const [key, value] of searchParams.entries()) {
+    const existing = params[key];
+
+    if (existing === undefined) {
+      params[key] = value;
+    } else if (Array.isArray(existing)) {
+      existing.push(value);
+    } else {
+      params[key] = [existing, value];
+    }
+  }
+
+  return parseListFilter(params);
 }
 
 export function parseListFilter(
