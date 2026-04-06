@@ -9,14 +9,16 @@ import {
 } from "next/navigation";
 
 import { fieldLabels, isSortOption } from "@/utils/list/sort-types";
-import type { Category } from "@/utils/list/list-utils";
+import type { Category, OptionalFilterOptions } from "@/utils/list/list-utils";
 import {
+  DEFAULT_FILTER,
   parseSearchParams,
   searchParamKeys,
 } from "@/utils/list/search-param-utils";
 
 interface ListShellProps {
   categories: Category[];
+  defaultListSize?: number;
 }
 
 /**
@@ -29,15 +31,19 @@ interface ListShellProps {
 function preprocessFilter(
   searchParams: ReadonlyURLSearchParams,
   allCategories: Category[],
+  defaultListSize?: number,
 ) {
-  const parsedFilter = parseSearchParams(searchParams);
+  const parsedFilter = parseSearchParams(searchParams, defaultListSize);
 
   return parsedFilter.categories.length === 0
     ? { ...parsedFilter, categories: allCategories.map((cat) => cat.id) }
     : parsedFilter;
 }
 
-export default function ListShell({ categories }: ListShellProps) {
+export default function ListShell({
+  categories,
+  defaultListSize,
+}: ListShellProps) {
   const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -45,14 +51,14 @@ export default function ListShell({ categories }: ListShellProps) {
   const formRef = useRef<HTMLFormElement>(null);
 
   // Empty categories list is interpreted as all selected
-  const [draftFilter, setDraftFilter] = useState(
-    preprocessFilter(searchParams, categories),
+  const [draftFilter, setDraftFilter] = useState<OptionalFilterOptions>(
+    preprocessFilter(searchParams, categories, defaultListSize),
   );
 
   // Update filter if prop changes
   useEffect(() => {
-    setDraftFilter(preprocessFilter(searchParams, categories));
-  }, [categories, searchParams]);
+    setDraftFilter(preprocessFilter(searchParams, categories, defaultListSize));
+  }, [defaultListSize, categories, searchParams]);
 
   /**
    * Function to submit the current filter and fetch corresponding results
@@ -66,10 +72,22 @@ export default function ListShell({ categories }: ListShellProps) {
       categories.length > 0 && selectedCategories.size === categories.length;
 
     params.set(searchParamKeys.sortOption, draftFilter.sortOption);
-    params.set(searchParamKeys.ageFrom, String(draftFilter.age.from));
-    params.set(searchParamKeys.ageTo, String(draftFilter.age.to));
-    params.set(searchParamKeys.size, String(draftFilter.size));
-    params.set(searchParamKeys.page, String(draftFilter.page));
+    params.set(
+      searchParamKeys.ageFrom,
+      String(draftFilter.age.from ?? DEFAULT_FILTER.age.from),
+    );
+    params.set(
+      searchParamKeys.ageTo,
+      String(draftFilter.age.to ?? DEFAULT_FILTER.age.to),
+    );
+    params.set(
+      searchParamKeys.size,
+      String(draftFilter.size ?? DEFAULT_FILTER.size),
+    );
+    params.set(
+      searchParamKeys.page,
+      String(draftFilter.page ?? DEFAULT_FILTER.page),
+    );
 
     if (!allCategoriesSelected) {
       for (const categoryId of draftFilter.categories) {
@@ -79,6 +97,7 @@ export default function ListShell({ categories }: ListShellProps) {
 
     const query = params.toString();
     router.replace(query ? `${pathname}?${query}` : pathname);
+    router.refresh();
   };
 
   const clearTimeoutRef = useCallback(() => {
@@ -98,18 +117,6 @@ export default function ListShell({ categories }: ListShellProps) {
     [clearTimeoutRef],
   );
 
-  /** Handle form change by automatically submitting */
-  const handleFormChange = () => {
-    console.log("Change");
-    setTimeoutRef(300);
-  };
-
-  /** Handle form input by automatically submitting */
-  const handleFormInput = () => {
-    console.log("Input");
-    setTimeoutRef(1000);
-  };
-
   /**
    * Clear timeout on unmount
    */
@@ -119,13 +126,11 @@ export default function ListShell({ categories }: ListShellProps) {
 
     /** Handle form change by automatically submitting */
     const handleFormChange = () => {
-      console.log("Change");
       setTimeoutRef(300);
     };
 
     /** Handle form input by automatically submitting */
     const handleFormInput = () => {
-      console.log("Input");
       setTimeoutRef(1000);
     };
 
@@ -160,17 +165,11 @@ export default function ListShell({ categories }: ListShellProps) {
   };
 
   return (
-    <form
-      onSubmit={(event) => {
-        submitFilter();
-      }}
-      // onChange={handleFormChange}
-      // onInput={handleFormInput}
-      ref={formRef}
-    >
+    <form action={submitFilter} ref={formRef}>
       <label>
         Sort by:{" "}
         <select
+          required
           name={searchParamKeys.sortOption}
           value={draftFilter.sortOption}
           onChange={(event) =>
@@ -200,12 +199,13 @@ export default function ListShell({ categories }: ListShellProps) {
         <label>
           From:{" "}
           <input
+            required
             type="number"
             name={searchParamKeys.ageFrom}
             min="0"
             max="100"
             step="1"
-            value={draftFilter.age.from}
+            value={draftFilter.age.from ?? ""}
             onChange={(event) =>
               setDraftFilter((currentFilter) => {
                 const next = Number.parseInt(event.target.value, 10);
@@ -213,9 +213,7 @@ export default function ListShell({ categories }: ListShellProps) {
                   ...currentFilter,
                   age: {
                     ...currentFilter.age,
-                    from: Number.isSafeInteger(next)
-                      ? next
-                      : currentFilter.age.from,
+                    from: Number.isSafeInteger(next) ? next : undefined,
                   },
                 };
               })
@@ -225,12 +223,13 @@ export default function ListShell({ categories }: ListShellProps) {
         <label>
           To:{" "}
           <input
+            required
             type="number"
             name={searchParamKeys.ageTo}
             min="0"
             max="100"
             step="1"
-            value={draftFilter.age.to}
+            value={draftFilter.age.to ?? ""}
             onChange={(event) =>
               setDraftFilter((currentFilter) => {
                 const next = Number.parseInt(event.target.value, 10);
@@ -238,9 +237,7 @@ export default function ListShell({ categories }: ListShellProps) {
                   ...currentFilter,
                   age: {
                     ...currentFilter.age,
-                    to: Number.isSafeInteger(next)
-                      ? next
-                      : currentFilter.age.to,
+                    to: Number.isSafeInteger(next) ? next : undefined,
                   },
                 };
               })
@@ -271,18 +268,19 @@ export default function ListShell({ categories }: ListShellProps) {
         <label>
           Size:{" "}
           <input
+            required
             type="number"
             name={searchParamKeys.size}
             min={1}
             max={1000}
             step={1}
-            value={draftFilter.size}
+            value={draftFilter.size ?? ""}
             onChange={(event) =>
               setDraftFilter((currentFilter) => {
                 const next = Number.parseInt(event.target.value, 10);
                 return {
                   ...currentFilter,
-                  size: Number.isSafeInteger(next) ? next : currentFilter.size,
+                  size: Number.isSafeInteger(next) ? next : undefined,
                 };
               })
             }
@@ -291,17 +289,19 @@ export default function ListShell({ categories }: ListShellProps) {
         <label>
           Page:{" "}
           <input
+            required
             type="number"
             name={searchParamKeys.page}
             min={1}
+            max={2000000}
             step={1}
-            value={draftFilter.page}
+            value={draftFilter.page ?? ""}
             onChange={(event) =>
               setDraftFilter((currentFilter) => {
                 const next = Number.parseInt(event.target.value, 10);
                 return {
                   ...currentFilter,
-                  page: Number.isSafeInteger(next) ? next : currentFilter.page,
+                  page: Number.isSafeInteger(next) ? next : undefined,
                 };
               })
             }

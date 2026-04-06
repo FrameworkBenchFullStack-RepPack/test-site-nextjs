@@ -4,7 +4,7 @@
   box-shadow: var(--drop-shadow-small);
   background-color: var(--color-tertiary);
 
-  & #footer-content {
+  &>div {
     display: flex;
     justify-content: space-around;
     align-items: center;
@@ -14,13 +14,13 @@
     padding: var(--page-padding);
     gap: 2em;
 
-    & #footer-logo {
+    &>a {
       text-decoration: none;
       margin: 0;
       font-size: 3rem;
     }
 
-    & blockquote {
+    &>blockquote {
       width: 19rem;
     }
   }

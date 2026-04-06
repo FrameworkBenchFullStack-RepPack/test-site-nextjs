@@ -8,10 +8,10 @@ export const SortField = {
 } as const;
 export type SortField = (typeof SortField)[keyof typeof SortField];
 
-export const sortExpressions: { [K in SortField]: SQL } = {
-  [SortField.Name]: asc(person.name),
-  [SortField.Age]: asc(person.age),
-  [SortField.Category]: asc(category.name),
+export const sortExpressions: { [K in SortField]: SQL[] } = {
+  [SortField.Name]: [asc(person.name)],
+  [SortField.Age]: [asc(person.age), asc(person.name)],
+  [SortField.Category]: [asc(category.name), asc(person.name)],
 };
 
 export const fieldLabels: { [K in SortField]: string } = {

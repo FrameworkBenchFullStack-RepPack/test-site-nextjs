@@ -9,13 +9,25 @@ import { and, asc, eq, gte, inArray, lte, SQLWrapper } from "drizzle-orm";
  */
 
 /** Filter Options */
-export type FilterOptions = {
+type BaseFilterOptions = {
   sortOption: SortField;
+  categories: number[];
+};
+
+export type OptionalFilterOptions = BaseFilterOptions & {
+  age: {
+    from?: number;
+    to?: number;
+  };
+  size?: number;
+  page?: number;
+};
+
+export type NonOptionalFilterOptions = BaseFilterOptions & {
   age: {
     from: number;
     to: number;
   };
-  categories: number[];
   size: number;
   page: number;
 };
@@ -32,7 +44,7 @@ export type Category = { id: number; name: string };
  * @param options FilterOptions instance containing relevant filters
  * @returns
  */
-export async function fetchListElements(options: FilterOptions) {
+export async function fetchListElements(options: NonOptionalFilterOptions) {
   const filters: SQLWrapper[] = [
     gte(person.age, options.age.from),
     lte(person.age, options.age.to),
@@ -46,7 +58,7 @@ export async function fetchListElements(options: FilterOptions) {
     .from(person)
     .where(and(...filters))
     .leftJoin(category, eq(category.id, person.categoryId))
-    .orderBy(sortExpressions[options.sortOption])
+    .orderBy(...sortExpressions[options.sortOption])
     .limit(options.size)
     .offset((options.page - 1) * options.size);
 
