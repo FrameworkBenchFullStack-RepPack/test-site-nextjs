@@ -20,7 +20,7 @@ export default async function Page({
         vulputate ante.
       </p>
       <Suspense>
-        <ListSection searchParams={searchParams} sticky />
+        <ListSection pathname="/list" searchParams={searchParams} sticky />
       </Suspense>
       <p>
         Aliquam eget nulla at ipsum elementum mattis quis ac felis. Fusce

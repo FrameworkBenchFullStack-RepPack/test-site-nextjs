@@ -71,6 +71,7 @@ export default async function Home({
         <Suspense>
           <ListSection
             initialListSize={8}
+            pathname="/"
             searchParams={searchParams}
             sticky={false}
           />
