@@ -5,6 +5,6 @@ export const securityHeaders = [
   ["X-Content-Type-Options", "nosniff"],
   [
     "Content-Security-Policy",
-    `default-src 'self' 'unsafe-inline' data: ${process.env.NODE_ENV === "production" ? "" : "'unsafe-eval'"}; form-action 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none';`,
+    `default-src 'self' 'unsafe-inline' data: ${process.env.NODE_ENV === "development" ? "'unsafe-eval'" : ""}; form-action 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none';`,
   ],
 ];
