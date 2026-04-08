@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { securityHeaders } from "@/assets/headers";
+import path from "path";
 
 const nextConfig: NextConfig = {
   /* config options here */
@@ -7,6 +8,7 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   compress: true,
   output: "standalone",
+  outputFileTracingRoot: path.join(__dirname),
   async headers() {
     return [
       {
