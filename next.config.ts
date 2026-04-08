@@ -6,6 +6,7 @@ const nextConfig: NextConfig = {
   reactCompiler: true,
   cacheComponents: true,
   compress: true,
+  output: "standalone",
   async headers() {
     return [
       {
