@@ -2,10 +2,14 @@ import type { NextConfig } from "next";
 import { securityHeaders } from "@/assets/headers";
 import path from "path";
 
+const pageCacheHeader = {
+  key: "Cache-Control",
+  value: "public, max-age=3600",
+};
+
 const nextConfig: NextConfig = {
   /* config options here */
   reactCompiler: true,
-  cacheComponents: true,
   compress: true,
   output: "standalone",
   outputFileTracingRoot: path.join(__dirname),
@@ -15,31 +19,34 @@ const nextConfig: NextConfig = {
         source: "/:path*",
         headers: securityHeaders.map(([key, value]) => ({ key, value })),
       },
+            {
+        source: "/",
+        headers: [
+          pageCacheHeader
+        ],
+      },
       {
         source: "/static-1",
         headers: [
-          {
-            key: "Cache-Control",
-            value: "public, s-maxage=3600, stale-while-revalidate=31532400",
-          },
+          pageCacheHeader
         ],
       },
       {
         source: "/static-2",
         headers: [
-          {
-            key: "Cache-Control",
-            value: "public, s-maxage=3600, stale-while-revalidate=31532400",
-          },
+          pageCacheHeader
         ],
       },
       {
         source: "/live",
         headers: [
-          {
-            key: "Cache-Control",
-            value: "public, s-maxage=3600, stale-while-revalidate=31532400",
-          },
+          pageCacheHeader
+        ],
+      },
+            {
+        source: "/list",
+        headers: [
+          pageCacheHeader
         ],
       },
       {

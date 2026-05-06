@@ -1,7 +1,6 @@
-import { Suspense } from "react";
 import { getCategories } from "@/utils/list/list-utils";
 import { parseListFilter } from "@/utils/list/search-param-utils";
-import ListShell from "./ListShell.client";
+import ListShell from "./ListShell";
 import ListTable from "./ListTable";
 
 import s from "./List.module.css";
@@ -21,21 +20,17 @@ export default async function ListSection({
     getCategories(),
     (async () => parseListFilter(await searchParams, initialListSize))(),
   ]);
-  const filterKey = JSON.stringify(filter);
 
   return (
     <div id="list" className={`${s.list} ${sticky ? s.sticky : ""}`}>
       <div className={`controls  ${s.controls}`}>
         <ListShell
-          key={filterKey}
           categories={categories}
           defaultListSize={initialListSize}
         />
       </div>
       <div id="list-data" className={`data ${s.data}`}>
-        <Suspense key={filterKey} fallback={null}>
-          <ListTable filter={filter} />
-        </Suspense>
+        <ListTable filter={filter} />
       </div>
     </div>
   );
