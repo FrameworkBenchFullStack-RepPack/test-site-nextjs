@@ -1,5 +1,3 @@
-import { Suspense } from "react";
-
 import ListSection from "@/components/list/ListSection";
 
 export default async function Page({
@@ -19,9 +17,7 @@ export default async function Page({
         molestie ac orci. Aenean lorem diam, condimentum nec nunc sed, maximus
         vulputate ante.
       </p>
-      <Suspense>
-        <ListSection searchParams={searchParams} sticky />
-      </Suspense>
+      <ListSection searchParams={searchParams} sticky />
       <p>
         Aliquam eget nulla at ipsum elementum mattis quis ac felis. Fusce
         imperdiet quam et dui vulputate, sit amet hendrerit lorem feugiat. Donec

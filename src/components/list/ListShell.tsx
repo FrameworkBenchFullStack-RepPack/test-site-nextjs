@@ -11,7 +11,6 @@ import {
 import { fieldLabels, isSortOption } from "@/utils/list/sort-types";
 import type { Category, OptionalFilterOptions } from "@/utils/list/list-utils";
 import {
-  DEFAULT_FILTER,
   parseSearchParams,
   searchParamKeys,
 } from "@/utils/list/search-param-utils";
@@ -55,51 +54,6 @@ export default function ListShell({
     preprocessFilter(searchParams, categories, defaultListSize),
   );
 
-  // Update filter if prop changes
-  useEffect(() => {
-    setDraftFilter(preprocessFilter(searchParams, categories, defaultListSize));
-  }, [defaultListSize, categories, searchParams]);
-
-  /**
-   * Function to submit the current filter and fetch corresponding results
-   */
-  const submitFilter = () => {
-    const params = new URLSearchParams();
-
-    // Check if all categories are selected
-    const selectedCategories = new Set(draftFilter.categories);
-    const allCategoriesSelected =
-      categories.length > 0 && selectedCategories.size === categories.length;
-
-    params.set(searchParamKeys.sortOption, draftFilter.sortOption);
-    params.set(
-      searchParamKeys.ageFrom,
-      String(draftFilter.age.from ?? DEFAULT_FILTER.age.from),
-    );
-    params.set(
-      searchParamKeys.ageTo,
-      String(draftFilter.age.to ?? DEFAULT_FILTER.age.to),
-    );
-    params.set(
-      searchParamKeys.size,
-      String(draftFilter.size ?? DEFAULT_FILTER.size),
-    );
-    params.set(
-      searchParamKeys.page,
-      String(draftFilter.page ?? DEFAULT_FILTER.page),
-    );
-
-    if (!allCategoriesSelected) {
-      for (const categoryId of draftFilter.categories) {
-        params.append(searchParamKeys.category, String(categoryId));
-      }
-    }
-
-    const query = params.toString();
-    router.replace(query ? `${pathname}?${query}` : pathname);
-    router.refresh();
-  };
-
   const clearTimeoutRef = useCallback(() => {
     /** Clear timeout helper */
     if (timeoutRef.current !== null) clearTimeout(timeoutRef.current);
@@ -111,7 +65,14 @@ export default function ListShell({
     (time: number) => {
       clearTimeoutRef();
       timeoutRef.current = setTimeout(() => {
-        formRef.current?.requestSubmit();
+        if (formRef.current?.checkValidity()) {
+          const params = new URLSearchParams(
+            new FormData(formRef.current) as unknown as string[][]
+          );
+          // Cachebuster param is necessary because netxtjs doesnt read multiple "category" params and so it can accidentally cache non-identical routes as the same route
+          params.set("cb", params.getAll("category").join(""));
+          router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+        }
       }, time);
     },
     [clearTimeoutRef],
@@ -165,7 +126,7 @@ export default function ListShell({
   };
 
   return (
-    <form action={submitFilter} ref={formRef}>
+    <form ref={formRef}>
       <label>
         Sort by:{" "}
         <select

@@ -12,8 +12,6 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  "use cache";
-  cacheLife({ revalidate: 3600 });
   return (
     <>
       <html lang="en">

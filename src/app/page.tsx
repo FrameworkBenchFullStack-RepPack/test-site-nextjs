@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import Link from "next/link";
 
 import Live from "@/components/live/Live";
@@ -68,13 +67,11 @@ export default async function Home({
           Vivamus vulputate, lorem in euismod consequat, orci elit mattis mi, in
           feugiat magna massa vel magna.
         </p>
-        <Suspense>
-          <ListSection
-            initialListSize={8}
-            searchParams={searchParams}
-            sticky={false}
-          />
-        </Suspense>
+        <ListSection
+          initialListSize={8}
+          searchParams={searchParams}
+          sticky={false}
+        />
         <p>
           Quisque dignissim, purus sed cursus ultricies, diam ex blandit quam,
           quis viverra quam risus in urna. Proin pretium vitae libero a
