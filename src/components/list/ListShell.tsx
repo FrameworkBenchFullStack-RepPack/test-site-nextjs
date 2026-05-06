@@ -43,9 +43,9 @@ export default function ListShell({
   categories,
   defaultListSize,
 }: ListShellProps) {
+  const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const pathname = usePathname();
   const timeoutRef = useRef<number | NodeJS.Timeout | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -53,13 +53,6 @@ export default function ListShell({
   const [draftFilter, setDraftFilter] = useState<OptionalFilterOptions>(
     preprocessFilter(searchParams, categories, defaultListSize),
   );
-
-  // Refs to track current values for timeout callback
-  const pathnameRef = useRef(pathname);
-
-  useEffect(() => {
-    pathnameRef.current = pathname;
-  }, [pathname]);
 
   const clearTimeoutRef = useCallback(() => {
     /** Clear timeout helper */
@@ -78,7 +71,7 @@ export default function ListShell({
           );
           // Cachebuster param is necessary because netxtjs doesnt read multiple "category" params and so it can accidentally cache non-identical routes as the same route
           params.set("cb", params.getAll("category").join(""));
-          router.replace(`${pathnameRef.current}?${params.toString()}`, { scroll: false });
+          router.replace(`${pathname}?${params.toString()}`, { scroll: false });
         }
       }, time);
     },
